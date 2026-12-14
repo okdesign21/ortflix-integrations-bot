@@ -1,12 +1,12 @@
-FROM opensuse/tumbleweed@sha256:7b71ca5748f45705e8eb46e3f5c31ecb6de09af78af1969c54ab984b6d2fd9aa AS base
+FROM opensuse/tumbleweed@sha256:db1bb244ccae8f833e5c7b97cce0e910e6dd4a535c530eeebfc0414a13ba7bd0 AS base
 
 ENV PATH=/usr/local/bin:$PATH
 
 RUN zypper --non-interactive install --no-recommends \
-        python314-base=3.14.10-1.1 ffmpeg-8=8.1.3-4.2 mkvtoolnix=103.0-1.1 \
-        libxml2-16=2.15.4-1.1 libQt6Core6=6.12.0-3.1 util-linux=2.42.4-2.1 \
-        libsystemd0=262.2-1.1 libncurses6=6.6.20261114-118.1 libacl1=2.4.0-1.2 \
-        ca-certificates=2+git20260727.241e0ff-1.1 && \
+        python314-base=3.14.10-3.1 ffmpeg-8=8.1.3-4.3 mkvtoolnix=104.0-1.2 \
+        libxml2-16=2.15.4-1.2 libQt6Core6=6.12.1-1.2 util-linux=2.42.4-2.2 \
+        libsystemd0=262.2-2.2 libncurses6=6.6.20261205-120.1 libacl1=2.4.0-1.3 \
+        ca-certificates=2+git20260727.241e0ff-1.2 && \
     zypper clean --all && \
     mkdir -p /usr/local/bin && \
     ln -s /usr/bin/python3.14 /usr/local/bin/python && \
