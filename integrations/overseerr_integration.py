@@ -21,6 +21,7 @@ router = APIRouter()
 
 _REQUEST_STATUS_APPROVED = 2
 _REQUEST_STATUS_DECLINED = 3
+_REQUEST_STATUS_COMPLETED = 5
 
 _sender: Optional[Callable[[Optional[str], str, Any], Awaitable[None]]] = None
 
@@ -92,9 +93,10 @@ async def call_overseerr(request_id: str, action: str) -> None:
     """Approve or decline a request and verify resulting state."""
     endpoint = f"/api/v1/request/{request_id}/{action}"
     result = await call_overseerr_api(endpoint)
-    expected = {"approve": _REQUEST_STATUS_APPROVED, "decline": _REQUEST_STATUS_DECLINED}.get(
-        action
-    )
+    expected = {
+        "approve": (_REQUEST_STATUS_APPROVED, _REQUEST_STATUS_COMPLETED),
+        "decline": (_REQUEST_STATUS_DECLINED,),
+    }.get(action)
     if expected is None:
         return
 
@@ -103,10 +105,11 @@ async def call_overseerr(request_id: str, action: str) -> None:
         result = await call_overseerr_api(f"/api/v1/request/{request_id}", method="GET")
         got = _request_status_int(result.get("status"))
 
-    if got != expected:
+    if got not in expected:
+        expected_statuses = " or ".join(map(str, expected))
         raise Exception(
             f"Seerr request {request_id} {action} not confirmed: last known status={got!r} "
-            f"(expected {expected})."
+            f"(expected {expected_statuses})."
         )
 
 

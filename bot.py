@@ -81,6 +81,7 @@ class _StructuredJsonFormatter(logging.Formatter):
         message = redact_diagnostic(record.getMessage(), (TELEGRAM_TOKEN,))
         data = {
             "timestamp": datetime.fromtimestamp(record.created, timezone.utc)
+            .astimezone()
             .isoformat(timespec="milliseconds")
             .replace("+00:00", "Z"),
             "level": record.levelname,

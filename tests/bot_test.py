@@ -3,6 +3,8 @@
 import io
 import json
 import logging
+import time
+from datetime import datetime
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -115,6 +117,30 @@ def test_structured_formatter_emits_json_context(secured_logging):
     assert record["component"] == "radarr"
     assert record["request_id"] == "sample-request-id"
     assert record["scheduled"] == 2
+
+
+@pytest.mark.skipif(not hasattr(time, "tzset"), reason="requires system timezone support")
+@pytest.mark.parametrize(
+    ("zone", "instant", "expected"),
+    [
+        ("UTC", "2026-01-15T12:00:00+00:00", "2026-01-15T12:00:00.000Z"),
+        ("Asia/Jerusalem", "2026-01-15T12:00:00+00:00", "2026-01-15T14:00:00.000+02:00"),
+        ("Asia/Jerusalem", "2026-07-15T12:00:00+00:00", "2026-07-15T15:00:00.000+03:00"),
+    ],
+)
+def test_structured_formatter_uses_container_timezone(monkeypatch, zone, instant, expected):
+    import bot as bot_module
+
+    record = logging.LogRecord("test", logging.INFO, __file__, 1, "message", (), None)
+    record.created = datetime.fromisoformat(instant).timestamp()
+    try:
+        with monkeypatch.context() as environment:
+            environment.setenv("TZ", zone)
+            time.tzset()
+            formatted = json.loads(bot_module._StructuredJsonFormatter().format(record))
+            assert formatted["timestamp"] == expected
+    finally:
+        time.tzset()
 
 
 def test_production_startup_redacts_uvicorn_exception_handlers(secured_logging, monkeypatch):

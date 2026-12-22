@@ -25,7 +25,7 @@ Automation scripts live under `scripts/` and read static defaults from `config/b
 - Telegram notifications for `MEDIA_PENDING`, `MEDIA_AVAILABLE`, `MEDIA_FAILED`, and related types
 - **Request quality profile** on pending, failed, and available notifications (resolved via Seerr API when the webhook includes a request id)
 - **`MEDIA_AVAILABLE` for movies:** optional **downloaded file quality** and **on-disk folder** via the Radarr API (`tmdbId` in the webhook `media` object)
-- Inline approve/decline for pending requests
+- Inline approve/decline for pending requests; an already-completed approval is also confirmed
 - Operator-triggered manual actions via Telegram command `/actions`
 - `GET /health` and typed Pydantic models
 - Typed validation and regression replay fixtures for webhook payloads
@@ -110,6 +110,7 @@ supported variables, alias precedence, and mount requirements.
 | `ALLOW_INSECURE_WEBHOOKS` | No | `false` | Explicitly allow no webhook token on trusted private networks only |
 | `RADARR_URL` | No | `shared.services.radarr.url` | Radarr base URL (no trailing slash), or `RADARR_HOST` + `RADARR_PORT` — same rules as `OVERSEERR_URL` |
 | `LOG_LEVEL` | No | `INFO` | Python logging level |
+| `TZ` | No | System timezone | Timezone for logs and time-sensitive scripts; named zones require system timezone data |
 
 ### Feature Keys
 
