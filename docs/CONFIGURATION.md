@@ -279,6 +279,11 @@ starts.
 
 ## Logging
 
+Structured log timestamps use the system or container timezone and include its
+UTC offset. Set `TZ` to an IANA timezone available in the system timezone
+database to select a different timezone. This also affects time-sensitive scripts.
+Docker-added log timestamps remain in UTC.
+
 `LOG_LEVEL` controls application diagnostics. HTTPX, HTTPcore and Telegram loggers
 stay at `WARNING` to avoid verbose credential-bearing request logs, including when
 the application uses `DEBUG`. Root logging handlers present at bot startup redact

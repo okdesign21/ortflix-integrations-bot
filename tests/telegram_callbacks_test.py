@@ -215,3 +215,28 @@ async def test_process_queue_reports_approval_failure():
     bot.answer_callback_query.assert_any_await("cb-1", text="Processing request 123...")
     bot.answer_callback_query.assert_any_await("cb-1", text="❌ Failed to approve request")
     bot.send_message.assert_awaited_once_with(12345, "❌ Failed to approve request 123.")
+
+
+@pytest.mark.asyncio
+async def test_process_queue_reports_success_when_approval_is_already_completed():
+    bot = MagicMock()
+    bot.answer_callback_query = AsyncMock()
+    bot.send_message = AsyncMock()
+    configure_bot_accessor(lambda: bot)
+    request_queue.append(
+        {
+            "request_id": "123",
+            "action": "approve",
+            "chat_id": 12345,
+            "callback_id": "cb-1",
+        }
+    )
+
+    with patch(
+        "integrations.overseerr_integration.call_overseerr_api",
+        new=AsyncMock(return_value={"status": 5}),
+    ):
+        await process_queue()
+
+    bot.send_message.assert_awaited_once_with(12345, "✅ Request 123 has been approved.")
+    bot.answer_callback_query.assert_awaited_once_with("cb-1", text="Processing request 123...")

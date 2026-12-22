@@ -6,7 +6,43 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import aiohttp
 import pytest
 
-from integrations.overseerr_integration import call_overseerr_api
+from integrations.overseerr_integration import call_overseerr, call_overseerr_api
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", [5, "5"])
+async def test_approval_accepts_completed_request_status(status):
+    with patch(
+        "integrations.overseerr_integration.call_overseerr_api",
+        new=AsyncMock(return_value={"status": status}),
+    ) as api:
+        await call_overseerr("123", "approve")
+
+    api.assert_awaited_once_with("/api/v1/request/123/approve")
+
+
+@pytest.mark.asyncio
+async def test_approval_accepts_completed_status_from_followup_get():
+    with patch(
+        "integrations.overseerr_integration.call_overseerr_api",
+        new=AsyncMock(side_effect=[{}, {"status": 5}]),
+    ) as api:
+        await call_overseerr("123", "approve")
+
+    assert api.await_count == 2
+    api.assert_any_await("/api/v1/request/123/approve")
+    api.assert_any_await("/api/v1/request/123", method="GET")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("action", "status"), [("decline", 5), ("approve", 1), ("approve", 4)])
+async def test_request_action_rejects_unconfirmed_status(action, status):
+    with patch(
+        "integrations.overseerr_integration.call_overseerr_api",
+        new=AsyncMock(return_value={"status": status}),
+    ):
+        with pytest.raises(Exception, match=f"last known status={status}"):
+            await call_overseerr("123", action)
 
 
 @pytest.mark.asyncio
